@@ -79,6 +79,7 @@ Ce projet a pour but de :
 ## 📌 Roadmap
 
 * [x] Setup projet (frontend + backend)
+* [x] Setup DB + Prisma
 * [ ] Authentification
 * [ ] Profils utilisateurs
 * [ ] Gestion des missions
