@@ -1,0 +1,132 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+//
+// CONFIG
+//
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+//
+// ENUMS
+//
+
+enum UserRole {
+  FREELANCE
+  COMPANY
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum MissionStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+}
+
+//
+// MODELS
+//
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      UserRole @default(FREELANCE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile          Profile?
+  missions         Mission[]      @relation("CompanyMissions")
+  applications     Application[]
+  sentMessages     Message[]      @relation("SentMessages")
+  receivedMessages Message[]      @relation("ReceivedMessages")
+  conversations    Conversation[] @relation("UserConversations")
+}
+
+model Profile {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @unique
+  firstName  String?
+  lastName   String?
+  bio        String?
+  skills     String[] // simple pour MVP
+  experience Int? // en années
+  tjm        Int? // tarif journalier
+  location   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Mission {
+  id          Int    @id @default(autoincrement())
+  title       String
+  description String
+
+  companyId Int
+  company   User @relation("CompanyMissions", fields: [companyId], references: [id])
+
+  budgetMin Int?
+  budgetMax Int?
+  currency  String @default("EUR")
+
+  location String?
+  skills   String[]
+
+  status    MissionStatus @default(OPEN)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  applications Application[]
+}
+
+model Application {
+  id          Int @id @default(autoincrement())
+  missionId   Int
+  freelanceId Int
+
+  status      ApplicationStatus @default(PENDING)
+  coverLetter String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  mission   Mission @relation(fields: [missionId], references: [id])
+  freelance User    @relation(fields: [freelanceId], references: [id])
+
+  @@unique([missionId, freelanceId]) // empêche double candidature
+}
+
+model Message {
+  id             Int @id @default(autoincrement())
+  senderId       Int
+  receiverId     Int
+  conversationId Int
+
+  content   String
+  createdAt DateTime @default(now())
+
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id])
+  receiver     User         @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+}
+
+model Conversation {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  participants User[]    @relation("UserConversations")
+  messages     Message[]
+}
