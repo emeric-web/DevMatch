@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service'
 import { RegisterDto } from './dto/register.dto'
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
@@ -17,15 +18,19 @@ export class AuthService {
             throw new Error('User already exists')
         }
 
+        const hashedPassword = await bcrypt.hash(data.password, 10);
+
         const user = await this.prisma.user.create({
             data: {
                 email: data.email,
-                password: data.password, // ⚠️ plain text (temporaire)
+                password: hashedPassword, // ⚠️ hashed password
                 role: data.role,
             }
         })
 
-        return user;
+        const {password, ...userWithoutPassword} = user;
+
+        return userWithoutPassword;
     }
 
     login(): string {
