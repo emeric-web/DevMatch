@@ -1,11 +1,15 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { PrismaService } from '../../prisma/prisma.service'
 import { LoginDto, RegisterDto } from './dto/register.dto'
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcrypt'
+import { JwtService } from '@nestjs/jwt'
 
 @Injectable()
 export class AuthService {
-    constructor(private readonly prisma: PrismaService) { }
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly jwtService: JwtService
+    ) { }
 
     async register(data: RegisterDto) {
         const existingUser = await this.prisma.user.findUnique({
@@ -51,9 +55,14 @@ export class AuthService {
         if (!isPasswordValid) {
             throw new UnauthorizedException('Invalid credentials')
         }
+
+        const payload = { sub: user.id, email: user.email }
         
-        const {password, ...userWithoutPassword} = user;
-        return userWithoutPassword;
+        return {
+            // 💡 Here the JWT secret key that's used for signing the payload 
+            // is the key that was passed in the JwtModule
+            access_token: await this.jwtService.signAsync(payload),
+        }
     }
 
     getMe(): string {
