@@ -15,3 +15,11 @@ export class RegisterDto {
     @IsEnum(UserRole)
     role!: UserRole
 }
+
+export class LoginDto {
+    @IsEmail()
+    email!: string
+
+    @MinLength(6)
+    password!: string
+}

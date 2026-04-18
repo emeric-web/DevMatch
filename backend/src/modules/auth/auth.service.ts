@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service'
-import { RegisterDto } from './dto/register.dto'
+import { LoginDto, RegisterDto } from './dto/register.dto'
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -29,12 +29,31 @@ export class AuthService {
         })
 
         const {password, ...userWithoutPassword} = user;
-
         return userWithoutPassword;
     }
 
-    login(): string {
-        return 'This action logs in a user'
+    async login(data: LoginDto) {
+        const user = await this.prisma.user.findUnique({
+            where: {
+                email: data.email,
+            },
+        })
+
+        if (!user) {
+            throw new UnauthorizedException('Invalid credentials')
+        }
+
+        const isPasswordValid = await bcrypt.compare(
+            data.password,
+            user.password
+        );
+
+        if (!isPasswordValid) {
+            throw new UnauthorizedException('Invalid credentials')
+        }
+        
+        const {password, ...userWithoutPassword} = user;
+        return userWithoutPassword;
     }
 
     getMe(): string {
