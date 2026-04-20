@@ -64,8 +64,4 @@ export class AuthService {
             access_token: await this.jwtService.signAsync(payload),
         }
     }
-
-    getMe(): string {
-        return 'This action returns the current user'
-    }
 }
