@@ -80,7 +80,7 @@ Ce projet a pour but de :
 
 * [x] Setup projet (frontend + backend)
 * [x] Setup DB + Prisma
-* [ ] Authentification
+* [x] Authentification
 * [ ] Profils utilisateurs
 * [ ] Gestion des missions
 * [ ] Système de candidatures
