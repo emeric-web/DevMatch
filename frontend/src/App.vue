@@ -1,13 +1,19 @@
 <script setup lang="ts"></script>
 
 <template>
-    <div class="mx-auto max-w-2xl py-16 px-4">
-        <h1 class="text-3xl font-bold underline text-center mb-8">Welcome here!</h1>
-        <p>
-            Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-            documentation
-        </p>
-    </div>
+    <header>
+        <nav class="bg-gray-800 p-4">
+            <div class="container mx-auto flex justify-between items-center">
+                <div class="text-white text-lg font-bold">DevMatch</div>
+                <div>
+                    <router-link to="/" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Home</router-link>
+                    <router-link to="/login" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Login</router-link>
+                    <router-link to="/register" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Register</router-link>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <router-view />
 </template>
 
 <style scoped></style>
